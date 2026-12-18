@@ -1,0 +1,148 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: WarmthBridge Winter Relief Management System
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 20
+    MemorySize: 256
+Resources:
+  DonationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: WarmthBridge-Donations
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+      - AttributeName: id
+        AttributeType: S
+      KeySchema:
+      - AttributeName: id
+        KeyType: HASH
+  SheltersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: WarmthBridge-Shelters
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+      - AttributeName: id
+        AttributeType: S
+      KeySchema:
+      - AttributeName: id
+        KeyType: HASH
+  VolunteersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: WarmthBridge-Volunteers
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+      - AttributeName: id
+        AttributeType: S
+      KeySchema:
+      - AttributeName: id
+        KeyType: HASH
+  DeliveriesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: WarmthBridge-Deliveries
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+      - AttributeName: id
+        AttributeType: S
+      KeySchema:
+      - AttributeName: id
+        KeyType: HASH
+  NotificationsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: WarmthBridge-Notifications
+  WarmthBridgeApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      CorsConfiguration:
+        AllowOrigins:
+        - '*'
+        AllowHeaders:
+        - Content-Type
+        AllowMethods:
+        - GET
+        - POST
+        - PATCH
+        - OPTIONS
+  WarmthBridgeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: WarmthBridge-Backend
+      CodeUri: WarmthBridgeFunction
+      Handler: app.lambda_handler
+      Environment:
+        Variables:
+          DONATIONS_TABLE:
+            Ref: DonationsTable
+          SHELTERS_TABLE:
+            Ref: SheltersTable
+          VOLUNTEERS_TABLE:
+            Ref: VolunteersTable
+          DELIVERIES_TABLE:
+            Ref: DeliveriesTable
+          SNS_TOPIC_ARN:
+            Ref: NotificationsTopic
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: DonationsTable
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: SheltersTable
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: VolunteersTable
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: DeliveriesTable
+      - SNSPublishMessagePolicy:
+          TopicName:
+            Fn::GetAtt:
+            - NotificationsTopic
+            - TopicName
+      Events:
+        ApiRoot:
+          Type: HttpApi
+          Properties:
+            ApiId:
+              Ref: WarmthBridgeApi
+            Path: /
+            Method: ANY
+        ApiProxy:
+          Type: HttpApi
+          Properties:
+            ApiId:
+              Ref: WarmthBridgeApi
+            Path: /{proxy+}
+            Method: ANY
+    Metadata:
+      SamResourceId: WarmthBridgeFunction
+Outputs:
+  ApiUrl:
+    Description: WarmthBridge API Gateway URL
+    Value:
+      Fn::Sub: https://${WarmthBridgeApi}.execute-api.${AWS::Region}.amazonaws.com
+  LambdaFunction:
+    Description: Lambda Function Name
+    Value:
+      Ref: WarmthBridgeFunction
+  DonationsTable:
+    Value:
+      Ref: DonationsTable
+  SheltersTable:
+    Value:
+      Ref: SheltersTable
+  VolunteersTable:
+    Value:
+      Ref: VolunteersTable
+  DeliveriesTable:
+    Value:
+      Ref: DeliveriesTable
+  NotificationsTopicArn:
+    Value:
+      Ref: NotificationsTopic

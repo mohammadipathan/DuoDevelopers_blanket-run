@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,17 +5,471 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Winter Donation Management System</title>
+    <title>WarmthBridge | Winter Donation Management</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <!-- Frontend development will begin during the hackathon -->
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">❄</div>
+                <div>
+                    <h2>WarmthBridge</h2>
+                    <span>Winter Relief Network</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+
+                <p class="nav-heading">MAIN MENU</p>
+
+                <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                    <span>▦</span> Dashboard
+                </a>
+
+                <a href="#donations" class="nav-link" data-section="donations">
+                    <span>🧣</span> Donations
+                </a>
+
+                <a href="#shelters" class="nav-link" data-section="shelters">
+                    <span>🏠</span> Shelters
+                </a>
+
+                <a href="#volunteers" class="nav-link" data-section="volunteers">
+                    <span>🙋</span> Volunteers
+                </a>
+
+                <a href="#deliveries" class="nav-link" data-section="deliveries">
+                    <span>🚚</span> Deliveries
+                </a>
+
+                <a href="#inventory" class="nav-link" data-section="inventory">
+                    <span>📦</span> Inventory
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator"></div>
+                <span>Community Relief System</span>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOP BAR -->
+            <header class="topbar">
+
+                <div>
+                    <p class="welcome-text">WINTER RELIEF MANAGEMENT</p>
+                    <h1>Welcome to WarmthBridge ❄️</h1>
+                </div>
+
+                <button class="refresh-btn" onclick="loadDashboard()">
+                    ↻ Refresh
+                </button>
+
+            </header>
+
+
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="content-section active">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Dashboard Overview</h2>
+                        <p>Monitor donations, volunteers and deliveries.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-icon blue">🧣</div>
+                        <p>Total Donations</p>
+                        <h2 id="totalDonations">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">📦</div>
+                        <p>Available Stock</p>
+                        <h2 id="availableStock">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon purple">🏠</div>
+                        <p>Registered Shelters</p>
+                        <h2 id="totalShelters">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon orange">🙋</div>
+                        <p>Volunteers</p>
+                        <h2 id="totalVolunteers">0</h2>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon red">🚚</div>
+                        <p>Deliveries</p>
+                        <h2 id="totalDeliveries">0</h2>
+                    </div>
+
+                </div>
+
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Recent Donations</h3>
+                        <button class="text-btn" onclick="showSection('donations')">
+                            View All →
+                        </button>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Donor</th>
+                                    <th>Item</th>
+                                    <th>Quantity</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="recentDonations">
+                                <tr>
+                                    <td colspan="5">Loading donations...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- DONATIONS -->
+            <section id="donations" class="content-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Donation Management</h2>
+                        <p>Register and manage donated winter essentials.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+
+                    <h3>Add New Donation</h3>
+
+                    <form id="donationForm" class="form-grid">
+
+                        <div class="form-group">
+                            <label>Donor / Collection Centre</label>
+                            <input type="text" id="donor" required
+                                placeholder="Enter donor name">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Item Type</label>
+                            <select id="itemType" required>
+                                <option value="">Select item</option>
+                                <option value="Blankets">Blankets</option>
+                                <option value="Jackets">Jackets</option>
+                                <option value="Clothes">Winter Clothes</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="quantity" min="1" required
+                                placeholder="Enter quantity">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Collection Location</label>
+                            <input type="text" id="donationLocation" required
+                                placeholder="Enter location">
+                        </div>
+
+                        <button type="submit" class="primary-btn">
+                            + Add Donation
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="panel">
+                    <h3>All Donations</h3>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Donor</th>
+                                    <th>Item</th>
+                                    <th>Quantity</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="donationsList">
+                                <tr>
+                                    <td colspan="6">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- SHELTERS -->
+            <section id="shelters" class="content-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Shelter Management</h2>
+                        <p>Register shelters and manage their requirements.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+
+                    <h3>Register New Shelter</h3>
+
+                    <form id="shelterForm" class="form-grid">
+
+                        <div class="form-group">
+                            <label>Shelter Name</label>
+                            <input type="text" id="shelterName" required
+                                placeholder="Enter shelter name">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Location</label>
+                            <input type="text" id="shelterLocation" required
+                                placeholder="Enter location">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Required Quantity</label>
+                            <input type="number" id="shelterNeed" min="1" required
+                                placeholder="Required blankets">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="shelterEmail" required
+                                placeholder="Enter email">
+                        </div>
+
+                        <button type="submit" class="primary-btn">
+                            + Register Shelter
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="panel">
+                    <h3>Registered Shelters</h3>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Shelter</th>
+                                    <th>Location</th>
+                                    <th>Requirement</th>
+                                    <th>Email</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="sheltersList">
+                                <tr>
+                                    <td colspan="4">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- VOLUNTEERS -->
+            <section id="volunteers" class="content-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Volunteer Management</h2>
+                        <p>Register volunteers for collection and delivery.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+
+                    <h3>Register Volunteer</h3>
+
+                    <form id="volunteerForm" class="form-grid">
+
+                        <div class="form-group">
+                            <label>Volunteer Name</label>
+                            <input type="text" id="volunteerName" required
+                                placeholder="Enter full name">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="volunteerPhone" required
+                                placeholder="Enter phone number">
+                        </div>
+
+                        <button type="submit" class="primary-btn">
+                            + Register Volunteer
+                        </button>
+
+                    </form>
+
+                </div>
+
+                <div class="panel">
+                    <h3>Registered Volunteers</h3>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Availability</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="volunteersList">
+                                <tr>
+                                    <td colspan="3">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- DELIVERIES -->
+            <section id="deliveries" class="content-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Delivery Tracking</h2>
+                        <p>Track claimed donations and delivery progress.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+
+                    <h3>Delivery Records</h3>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Delivery ID</th>
+                                    <th>Donation ID</th>
+                                    <th>Volunteer</th>
+                                    <th>Shelter</th>
+                                    <th>Quantity</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="deliveriesList">
+                                <tr>
+                                    <td colspan="6">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- INVENTORY -->
+            <section id="inventory" class="content-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Inventory Management</h2>
+                        <p>Monitor available winter donation stock.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+
+                    <h3>Current Inventory</h3>
+
+                    <div class="inventory-summary">
+                        <div>
+                            <span>Available Stock</span>
+                            <h1 id="inventoryTotal">0</h1>
+                        </div>
+
+                        <span class="inventory-icon">📦</span>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Item Type</th>
+                                    <th>Available Quantity</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="inventoryList">
+                                <tr>
+                                    <td colspan="2">Loading inventory...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- NOTIFICATION -->
+            <div id="notification" class="notification"></div>
+
+            <footer>
+                <p>© 2026 WarmthBridge | Connecting Donations with Those in Need ❤️</p>
+            </footer>
+
+        </main>
+
+    </div>
 
     <script src="script.js"></script>
 
 </body>
-
 </html>

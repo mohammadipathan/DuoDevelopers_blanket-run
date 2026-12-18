@@ -1,0 +1,11 @@
+{
+  "name": "warmthbridge",
+  "deploy": {
+    "build": "mkdir -p dist && cp *.html *.css *.js dist/",
+    "output_directory": "dist"
+  },
+  "env": {
+    "preview": {},
+    "production": {}
+  }
+}
