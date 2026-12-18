@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlanketRun | Deliveries</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;color:#263746}
+header{background:#193b57;color:white;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h2{margin:0}
+nav a{color:white;text-decoration:none;margin-right:14px;font-size:14px}
+.container{max-width:1150px;margin:30px auto;padding:0 20px}
+.subtitle{color:#71808c;margin-bottom:25px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-bottom:25px}
+.card,.panel{background:white;padding:22px;border-radius:12px;box-shadow:0 2px 9px #0000000d}
+.card p{margin:0;color:#71808c}
+.card h2{font-size:30px;color:#193b57;margin:12px 0 0}
+.panel{margin-bottom:24px}
+.panel h2{margin-top:0}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5dde4;border-radius:7px;font-size:14px}
+textarea{resize:vertical;min-height:45px}
+button{border:0;border-radius:7px;padding:11px 17px;cursor:pointer;font-weight:bold}
+.primary{background:#193b57;color:white}
+.delete{background:#ffe5e5;color:#b42318;padding:8px 12px}
+.search{max-width:350px;margin-bottom:15px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #e8edf1;font-size:14px}
+th{background:#f6f8fa;color:#536575}
+.status{padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.planned{background:#fff1cc;color:#946200}
+.intransit{background:#dcecff;color:#1859a5}
+.delivered{background:#d9f7e5;color:#167342}
+.empty{text-align:center;color:#8997a2;padding:25px}
+.actions{display:flex;gap:8px;align-items:center}
+.actions select{min-width:130px;padding:8px}
+.notice{background:#eaf3fa;padding:14px;border-radius:8px;color:#31546d;margin-bottom:20px;font-size:14px}
+@media(max-width:600px){header{padding:18px}.container{margin-top:20px}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>BlanketRun</h2>
+<nav>
+<a href="index.html">Home</a>
+<a href="dashboards.html">Dashboard</a>
+<a href="donations.html">Donations</a>
+<a href="inventory.html">Inventory</a>
+<a href="shelters.html">Shelters</a>
+<a href="volunteers.html">Volunteers</a>
+<a href="deliveries.html">Deliveries</a>
+</nav>
+</header>
+
+<div class="container">
+<h1>Delivery Management</h1>
+<p class="subtitle">Coordinate blanket distribution between shelters and volunteers.</p>
+
+<div class="cards">
+<div class="card"><p>Total Deliveries</p><h2 id="total">0</h2></div>
+<div class="card"><p>Planned</p><h2 id="planned">0</h2></div>
+<div class="card"><p>In Transit</p><h2 id="transit">0</h2></div>
+<div class="card"><p>Delivered</p><h2 id="delivered">0</h2></div>
+<div class="card"><p>Blankets Delivered</p><h2 id="blankets">0</h2></div>
+</div>
+
+<div class="notice">
+Register shelters and volunteers in their respective sections before creating a delivery. Their records will appear in the selection lists below.
+</div>
+
+<div class="panel">
+<h2>Create New Delivery</h2>
+<form id="deliveryForm">
+<select id="shelter" required>
+<option value="">Select Shelter</option>
+</select>
+
+<select id="volunteer" required>
+<option value="">Select Volunteer</option>
+</select>
+
+<input id="quantity" type="number" min="1" placeholder="Number of Blankets" required>
+
+<input id="date" type="date" required>
+
+<select id="status">
+<option value="Planned">Planned</option>
+<option value="In Transit">In Transit</option>
+<option value="Delivered">Delivered</option>
+</select>
+
+<textarea id="notes" placeholder="Delivery notes / Address details"></textarea>
+
+<button class="primary" type="submit">Create Delivery</button>
+</form>
+</div>
+
+<div class="panel">
+<h2>Delivery Records</h2>
+<input class="search" id="search" placeholder="Search shelter or volunteer..." oninput="render()">
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Shelter</th>
+<th>Volunteer</th>
+<th>Blankets</th>
+<th>Date</th>
+<th>Status</th>
+<th>Notes</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="deliveryTable"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<script>
+const DELIVERY_KEY = "blanketrun_deliveries";
+const SHELTER_KEY = "blanketrun_shelters";
+const VOLUNTEER_KEY = "blanketrun_volunteers";
+
+let deliveries = JSON.parse(localStorage.getItem(DELIVERY_KEY) || "[]");
+let shelters = JSON.parse(localStorage.getItem(SHELTER_KEY) || "[]");
+let volunteers = JSON.parse(localStorage.getItem(VOLUNTEER_KEY) || "[]");
+
+function save(){
+localStorage.setItem(DELIVERY_KEY, JSON.stringify(deliveries));
+}
+
+function escapeHTML(value){
+return String(value ?? "").replace(/[&<>"']/g, char => ({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[char]);
+}
+
+function loadOptions(){
+const shelterSelect = document.getElementById("shelter");
+const volunteerSelect = document.getElementById("volunteer");
+
+shelterSelect.innerHTML = '<option value="">Select Shelter</option>';
+volunteerSelect.innerHTML = '<option value="">Select Volunteer</option>';
+
+shelters.forEach(s => {
+const option = document.createElement("option");
+option.value = s.id;
+option.textContent = s.name || s.shelterName || "Unnamed Shelter";
+shelterSelect.appendChild(option);
+});
+
+volunteers.filter(v => v.availability === "Available").forEach(v => {
+const option = document.createElement("option");
+option.value = v.id;
+option.textContent = v.name;
+volunteerSelect.appendChild(option);
+});
+}
+
+function render(){
+const search = document.getElementById("search").value.toLowerCase();
+
+const filtered = deliveries.filter(d =>
+(d.shelterName || "").toLowerCase().includes(search) ||
+(d.volunteerName || "").toLowerCase().includes(search)
+);
+
+document.getElementById("total").textContent = deliveries.length;
+document.getElementById("planned").textContent =
+deliveries.filter(d => d.status === "Planned").length;
+document.getElementById("transit").textContent =
+deliveries.filter(d => d.status === "In Transit").length;
+document.getElementById("delivered").textContent =
+deliveries.filter(d => d.status === "Delivered").length;
+
+document.getElementById("blankets").textContent =
+deliveries.filter(d => d.status === "Delivered")
+.reduce((sum,d) => sum + Number(d.quantity),0);
+
+const table = document.getElementById("deliveryTable");
+
+if(filtered.length === 0){
+table.innerHTML = '<tr><td colspan="7" class="empty">No delivery records found.</td></tr>';
+return;
+}
+
+table.innerHTML = filtered.map(d => {
+const statusClass = d.status === "Delivered" ? "delivered" :
+d.status === "In Transit" ? "intransit" : "planned";
+
+return `
+<tr>
+<td><strong>${escapeHTML(d.shelterName)}</strong></td>
+<td>${escapeHTML(d.volunteerName)}</td>
+<td>${escapeHTML(d.quantity)}</td>
+<td>${escapeHTML(d.date)}</td>
+<td><span class="status ${statusClass}">${escapeHTML(d.status)}</span></td>
+<td>${escapeHTML(d.notes || "-")}</td>
+<td>
+<div class="actions">
+<select onchange="changeStatus('${d.id}',this.value)">
+<option value="Planned" ${d.status === "Planned" ? "selected" : ""}>Planned</option>
+<option value="In Transit" ${d.status === "In Transit" ? "selected" : ""}>In Transit</option>
+<option value="Delivered" ${d.status === "Delivered" ? "selected" : ""}>Delivered</option>
+</select>
+<button class="delete" onclick="deleteDelivery('${d.id}')">Delete</button>
+</div>
+</td>
+</tr>`;
+}).join("");
+}
+
+document.getElementById("deliveryForm").addEventListener("submit",function(e){
+e.preventDefault();
+
+const shelter = shelters.find(s => s.id === document.getElementById("shelter").value);
+const volunteer = volunteers.find(v => v.id === document.getElementById("volunteer").value);
+const quantity = Number(document.getElementById("quantity").value);
+
+if(!shelter || !volunteer){
+alert("Please select a valid shelter and available volunteer.");
+return;
+}
+
+if(!Number.isInteger(quantity) || quantity < 1){
+alert("Enter a valid blanket quantity.");
+return;
+}
+
+deliveries.push({
+id: crypto.randomUUID(),
+shelterId: shelter.id,
+shelterName: shelter.name || shelter.shelterName || "Unnamed Shelter",
+volunteerId: volunteer.id,
+volunteerName: volunteer.name,
+quantity,
+date: document.getElementById("date").value,
+status: document.getElementById("status").value,
+notes: document.getElementById("notes").value.trim(),
+createdAt: new Date().toISOString()
+});
+
+save();
+this.reset();
+render();
+alert("Delivery created successfully!");
+});
+
+function changeStatus(id,status){
+const delivery = deliveries.find(d => d.id === id);
+if(!delivery) return;
+delivery.status = status;
+save();
+render();
+}
+
+function deleteDelivery(id){
+if(!confirm("Are you sure you want to delete this delivery?")) return;
+deliveries = deliveries.filter(d => d.id !== id);
+save();
+render();
+}
+
+loadOptions();
+render();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlanketRun | Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;color:#263746}
+header{background:#193b57;color:white;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h2{margin:0}
+nav a{color:white;text-decoration:none;margin-right:14px;font-size:14px}
+.container{max-width:1200px;margin:30px auto;padding:0 20px}
+.subtitle{color:#71808c;margin-bottom:25px}
+.welcome{background:#193b57;color:white;padding:27px;border-radius:14px;margin-bottom:25px}
+.welcome h1{margin:0 0 10px}
+.welcome p{margin:0;color:#dce8f0}
+.section-title{margin:30px 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+.card,.panel,.module{background:white;padding:22px;border-radius:12px;box-shadow:0 2px 9px #0000000d}
+.card p{margin:0;color:#71808c;font-size:14px}
+.card h2{font-size:30px;color:#193b57;margin:12px 0 5px}
+.card small{color:#83909a}
+.modules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.module h3{margin:0 0 10px;color:#193b57}
+.module p{color:#71808c;font-size:14px;line-height:1.5}
+.module a{display:inline-block;background:#193b57;color:white;text-decoration:none;padding:10px 15px;border-radius:7px;font-size:13px}
+.progress-row{margin:18px 0}
+.progress-label{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:8px}
+.track{height:10px;background:#e8edf1;border-radius:20px;overflow:hidden}
+.fill{height:100%;background:#26845c;border-radius:20px;width:0}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #e8edf1;font-size:14px}
+th{color:#536575;background:#f6f8fa}
+.table-wrap{overflow-x:auto}
+.empty{text-align:center;color:#8997a2;padding:20px}
+footer{text-align:center;color:#8997a2;padding:25px;font-size:13px}
+@media(max-width:600px){header{padding:18px}.container{margin-top:20px}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>BlanketRun</h2>
+<nav>
+<a href="index.html">Home</a>
+<a href="dashboards.html">Dashboard</a>
+<a href="donations.html">Donations</a>
+<a href="inventory.html">Inventory</a>
+<a href="shelters.html">Shelters</a>
+<a href="volunteers.html">Volunteers</a>
+<a href="deliveries.html">Deliveries</a>
+</nav>
+</header>
+
+<div class="container">
+
+<div class="welcome">
+<h1>Welcome to BlanketRun 👋</h1>
+<p>Every blanket counts. Every contribution makes a difference.</p>
+</div>
+
+<h2 class="section-title">Overall Statistics</h2>
+
+<div class="cards">
+<div class="card">
+<p>Total Donations</p>
+<h2 id="donations">0</h2>
+<small>Registered donations</small>
+</div>
+
+<div class="card">
+<p>Blankets Collected</p>
+<h2 id="collected">0</h2>
+<small>New and used blankets</small>
+</div>
+
+<div class="card">
+<p>Available Inventory</p>
+<h2 id="inventory">0</h2>
+<small>Blankets in stock</small>
+</div>
+
+<div class="card">
+<p>Registered Shelters</p>
+<h2 id="shelters">0</h2>
+<small>Partner shelters</small>
+</div>
+
+<div class="card">
+<p>Pending Shelter Needs</p>
+<h2 id="pending">0</h2>
+<small>Blankets still required</small>
+</div>
+
+<div class="card">
+<p>Total Volunteers</p>
+<h2 id="volunteers">0</h2>
+<small>Registered volunteers</small>
+</div>
+
+<div class="card">
+<p>Available Volunteers</p>
+<h2 id="availableVolunteers">0</h2>
+<small>Ready to help</small>
+</div>
+
+<div class="card">
+<p>Total Deliveries</p>
+<h2 id="deliveries">0</h2>
+<small>All delivery records</small>
+</div>
+</div>
+
+<h2 class="section-title">Delivery Overview</h2>
+<div class="panel">
+<div class="progress-row">
+<div class="progress-label">
+<strong>Planned Deliveries</strong>
+<span id="plannedText">0</span>
+</div>
+<div class="track"><div class="fill" id="plannedBar"></div></div>
+</div>
+
+<div class="progress-row">
+<div class="progress-label">
+<strong>In Transit</strong>
+<span id="transitText">0</span>
+</div>
+<div class="track"><div class="fill" id="transitBar"></div></div>
+</div>
+
+<div class="progress-row">
+<div class="progress-label">
+<strong>Completed Deliveries</strong>
+<span id="completedText">0</span>
+</div>
+<div class="track"><div class="fill" id="completedBar"></div></div>
+</div>
+
+<p><strong>Blankets successfully delivered:</strong> <span id="deliveredBlankets">0</span></p>
+</div>
+
+<h2 class="section-title">Recent Deliveries</h2>
+<div class="panel">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Shelter</th>
+<th>Volunteer</th>
+<th>Blankets</th>
+<th>Date</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="recentDeliveries"></tbody>
+</table>
+</div>
+</div>
+
+<h2 class="section-title">Quick Access</h2>
+<div class="modules">
+<div class="module">
+<h3>🎁 Donations</h3>
+<p>Register and manage blanket contributions from donors.</p>
+<a href="donations.html">Manage Donations</a>
+</div>
+
+<div class="module">
+<h3>📦 Inventory</h3>
+<p>Monitor stock and manage blanket availability.</p>
+<a href="inventory.html">Manage Inventory</a>
+</div>
+
+<div class="module">
+<h3>🏠 Shelters</h3>
+<p>Register shelters and monitor their blanket requirements.</p>
+<a href="shelters.html">Manage Shelters</a>
+</div>
+
+<div class="module">
+<h3>🙋 Volunteers</h3>
+<p>Register volunteers and manage their availability.</p>
+<a href="volunteers.html">Manage Volunteers</a>
+</div>
+
+<div class="module">
+<h3>🚚 Deliveries</h3>
+<p>Coordinate and track blanket distribution.</p>
+<a href="deliveries.html">Manage Deliveries</a>
+</div>
+</div>
+
+</div>
+
+<footer>BlanketRun © 2026 | Making warmth reach everyone.</footer>
+
+<script>
+function readData(key){
+try{
+return JSON.parse(localStorage.getItem(key) || "[]");
+}catch(error){
+return [];
+}
+}
+
+function escapeHTML(value){
+return String(value ?? "").replace(/[&<>"']/g, char => ({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[char]);
+}
+
+function updateDashboard(){
+
+const donations = readData("blanketrun_donations");
+const adjustments = readData("blanketrun_inventory_adjustments");
+const shelters = readData("blanketrun_shelters");
+const volunteers = readData("blanketrun_volunteers");
+const deliveries = readData("blanketrun_deliveries");
+
+const collected = donations.reduce((sum,d)=>sum+Number(d.quantity || 0),0);
+
+const manualChanges = adjustments.reduce((sum,a)=>{
+const amount = Number(a.quantity || a.amount || 0);
+const action = String(a.action || a.type || "").toLowerCase();
+return sum + (action.includes("remove") ? -amount : amount);
+},0);
+
+const inventory = Math.max(0,collected+manualChanges);
+
+const totalRequired = shelters.reduce((sum,s)=>
+sum+Number(s.required || s.requiredQuantity || s.quantity || s.requiredBlankets || 0),0);
+
+const delivered = deliveries.filter(d=>d.status==="Delivered");
+const deliveredBlankets = delivered.reduce((sum,d)=>sum+Number(d.quantity || 0),0);
+
+const pending = Math.max(0,totalRequired-deliveredBlankets);
+
+const availableVolunteers = volunteers.filter(v=>v.availability==="Available").length;
+
+document.getElementById("donations").textContent=donations.length;
+document.getElementById("collected").textContent=collected;
+document.getElementById("inventory").textContent=inventory;
+document.getElementById("shelters").textContent=shelters.length;
+document.getElementById("pending").textContent=pending;
+document.getElementById("volunteers").textContent=volunteers.length;
+document.getElementById("availableVolunteers").textContent=availableVolunteers;
+document.getElementById("deliveries").textContent=deliveries.length;
+document.getElementById("deliveredBlankets").textContent=deliveredBlankets;
+
+const planned=deliveries.filter(d=>d.status==="Planned").length;
+const transit=deliveries.filter(d=>d.status==="In Transit").length;
+const completed=delivered.length;
+const total=deliveries.length;
+
+document.getElementById("plannedText").textContent=planned;
+document.getElementById("transitText").textContent=transit;
+document.getElementById("completedText").textContent=completed;
+
+document.getElementById("plannedBar").style.width=(total?planned/total*100:0)+"%";
+document.getElementById("transitBar").style.width=(total?transit/total*100:0)+"%";
+document.getElementById("completedBar").style.width=(total?completed/total*100:0)+"%";
+
+const recent=[...deliveries].reverse().slice(0,5);
+const table=document.getElementById("recentDeliveries");
+
+if(recent.length===0){
+table.innerHTML='<tr><td colspan="5" class="empty">No deliveries recorded yet.</td></tr>';
+}else{
+table.innerHTML=recent.map(d=>`
+<tr>
+<td>${escapeHTML(d.shelterName)}</td>
+<td>${escapeHTML(d.volunteerName)}</td>
+<td>${escapeHTML(d.quantity)}</td>
+<td>${escapeHTML(d.date)}</td>
+<td>${escapeHTML(d.status)}</td>
+</tr>
+`).join("");
+}
+}
+
+updateDashboard();
+window.addEventListener("storage",updateDashboard);
+</script>
+
+</body>
+</html>

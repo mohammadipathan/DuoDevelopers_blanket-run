@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlanketRun | Inventory</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;color:#263445}
+header{background:#193b57;color:white;padding:22px 6%}
+header h1{margin:0}
+header p{color:#d5e4ef;margin-bottom:0}
+main{max-width:1100px;margin:30px auto;padding:0 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:24px}
+.card,.panel{background:white;padding:20px;border-radius:10px;box-shadow:0 2px 10px #0000000c}
+.card h3{margin:0 0 12px;color:#637387}
+.card strong{font-size:28px;color:#193b57}
+.panel{margin-bottom:24px}
+h2{margin-top:0}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.field{margin-bottom:15px}
+label{display:block;font-weight:bold;margin-bottom:7px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd5df;border-radius:6px;font-size:15px}
+button{background:#1976a8;color:white;border:0;padding:12px 20px;border-radius:6px;font-weight:bold;cursor:pointer}
+button:hover{background:#125c83}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #e5e9ef}
+th{background:#edf2f7}
+.table-wrap{overflow-x:auto}
+.warning{color:#c0392b;font-weight:bold}
+#message{font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>BlanketRun</h1>
+<p>Inventory Management System</p>
+</header>
+<main>
+<section class="cards">
+<div class="card"><h3>Total Blankets</h3><strong id="total">0</strong></div>
+<div class="card"><h3>New Blankets</h3><strong id="newStock">0</strong></div>
+<div class="card"><h3>Used Blankets</h3><strong id="usedStock">0</strong></div>
+<div class="card"><h3>Stock Status</h3><strong id="stockStatus">Loading</strong></div>
+</section>
+
+<section class="panel">
+<h2>Adjust Inventory</h2>
+<form id="stockForm">
+<div class="form-grid">
+<div class="field">
+<label for="type">Blanket Type</label>
+<select id="type" required>
+<option value="New Blankets">New Blankets</option>
+<option value="Used Blankets">Used Blankets</option>
+</select>
+</div>
+<div class="field">
+<label for="action">Adjustment</label>
+<select id="action" required>
+<option value="add">Add Stock</option>
+<option value="remove">Remove Stock</option>
+</select>
+</div>
+<div class="field">
+<label for="quantity">Quantity</label>
+<input type="number" id="quantity" min="1" step="1" required>
+</div>
+</div>
+<div class="field">
+<label for="reason">Reason</label>
+<input type="text" id="reason" maxlength="150" required placeholder="Enter adjustment reason">
+</div>
+<button type="submit">Update Inventory</button>
+<p id="message" role="status"></p>
+</form>
+</section>
+
+<section class="panel">
+<h2>Inventory History</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Date</th><th>Type</th><th>Action</th><th>Quantity</th><th>Reason</th></tr></thead>
+<tbody id="history"></tbody>
+</table>
+</div>
+</section>
+</main>
+<script>
+const DONATIONS_KEY="blanketrun_donations";
+const ADJUSTMENTS_KEY="blanketrun_inventory_adjustments";
+const LOW_STOCK=10;
+
+function read(key){
+try{return JSON.parse(localStorage.getItem(key)||"[]")}
+catch{return []}
+}
+
+function calculateStock(){
+const donations=read(DONATIONS_KEY);
+const adjustments=read(ADJUSTMENTS_KEY);
+const stock={"New Blankets":0,"Used Blankets":0};
+
+donations.forEach(d=>{
+if(stock[d.type]!==undefined) stock[d.type]+=Number(d.quantity)||0;
+});
+
+adjustments.forEach(a=>{
+if(stock[a.type]!==undefined){
+stock[a.type]+=a.action==="add"?a.quantity:-a.quantity;
+}
+});
+
+return stock;
+}
+
+function render(){
+const stock=calculateStock();
+const total=stock["New Blankets"]+stock["Used Blankets"];
+
+document.getElementById("total").textContent=total;
+document.getElementById("newStock").textContent=stock["New Blankets"];
+document.getElementById("usedStock").textContent=stock["Used Blankets"];
+
+const status=document.getElementById("stockStatus");
+status.textContent=total<=LOW_STOCK?"Low Stock":"Available";
+status.className=total<=LOW_STOCK?"warning":"";
+
+const donations=read(DONATIONS_KEY).map(d=>({
+date:d.date,type:d.type,action:"Donation",quantity:d.quantity,reason:"Received from "+d.name
+}));
+
+const adjustments=read(ADJUSTMENTS_KEY).map(a=>({
+date:a.date,type:a.type,action:a.action==="add"?"Added":"Removed",
+quantity:a.quantity,reason:a.reason
+}));
+
+const records=[...donations,...adjustments].sort((a,b)=>b.date.localeCompare(a.date));
+const table=document.getElementById("history");
+table.replaceChildren();
+
+if(records.length===0){
+const row=table.insertRow();
+const cell=row.insertCell();
+cell.colSpan=5;
+cell.textContent="No inventory transactions yet.";
+return;
+}
+
+records.forEach(r=>{
+const row=table.insertRow();
+[r.date,r.type,r.action,r.quantity,r.reason].forEach(value=>{
+row.insertCell().textContent=value;
+});
+});
+}
+
+document.getElementById("stockForm").addEventListener("submit",e=>{
+e.preventDefault();
+const type=document.getElementById("type").value;
+const action=document.getElementById("action").value;
+const quantity=Number(document.getElementById("quantity").value);
+const reason=document.getElementById("reason").value.trim();
+const message=document.getElementById("message");
+
+if(!Number.isSafeInteger(quantity)||quantity<1||!reason){
+message.textContent="Enter valid inventory details.";
+return;
+}
+
+const stock=calculateStock();
+
+if(action==="remove"&&quantity>stock[type]){
+message.textContent="Insufficient stock! Available: "+stock[type];
+return;
+}
+
+const adjustments=read(ADJUSTMENTS_KEY);
+adjustments.push({id:crypto.randomUUID(),date:new Date().toLocaleDateString("en-CA"),type,action,quantity,reason});
+
+try{
+localStorage.setItem(ADJUSTMENTS_KEY,JSON.stringify(adjustments));
+render();
+e.target.reset();
+message.textContent="Inventory updated successfully!";
+}catch{
+message.textContent="Could not save inventory adjustment.";
+}
+});
+
+render();
+</script>
+</body>
+</html>

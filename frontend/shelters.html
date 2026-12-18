@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlanketRun | Shelter Management</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f9;color:#263445}
+header{background:#193b57;color:white;padding:22px 6%}
+header h1{margin:0}
+header p{color:#d5e4ef;margin-bottom:0}
+main{max-width:1100px;margin:30px auto;padding:0 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:24px}
+.card,.panel{background:white;padding:20px;border-radius:10px;box-shadow:0 2px 10px #0000000c}
+.card h3{margin:0 0 12px;color:#637387}
+.card strong{font-size:28px;color:#193b57}
+.panel{margin-bottom:24px}
+h2{margin-top:0}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.field{margin-bottom:15px}
+label{display:block;font-weight:bold;margin-bottom:7px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd5df;border-radius:6px;font-size:15px}
+textarea{resize:vertical}
+button{background:#1976a8;color:white;border:0;padding:11px 18px;border-radius:6px;font-weight:bold;cursor:pointer}
+button:hover{background:#125c83}
+.delete{background:#c0392b;padding:7px 10px}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #e5e9ef}
+th{background:#edf2f7}
+.table-wrap{overflow-x:auto}
+#message{font-weight:bold}
+.search{margin-bottom:16px}
+</style>
+</head>
+<body>
+<header>
+<h1>BlanketRun</h1>
+<p>Shelter Management System</p>
+</header>
+
+<main>
+<section class="cards">
+<div class="card"><h3>Total Shelters</h3><strong id="totalShelters">0</strong></div>
+<div class="card"><h3>Total Required</h3><strong id="totalRequired">0</strong></div>
+<div class="card"><h3>Total Allocated</h3><strong id="totalAllocated">0</strong></div>
+<div class="card"><h3>Pending Blankets</h3><strong id="totalPending">0</strong></div>
+</section>
+
+<section class="panel">
+<h2>Register a Shelter</h2>
+<form id="shelterForm">
+<div class="form-grid">
+<div class="field">
+<label for="name">Shelter Name *</label>
+<input id="name" required maxlength="100">
+</div>
+<div class="field">
+<label for="contact">Contact Person *</label>
+<input id="contact" required maxlength="100">
+</div>
+<div class="field">
+<label for="phone">Phone Number *</label>
+<input id="phone" type="tel" pattern="[0-9]{10}" maxlength="10" required>
+</div>
+<div class="field">
+<label for="location">Location *</label>
+<input id="location" required maxlength="200">
+</div>
+<div class="field">
+<label for="required">Blankets Required *</label>
+<input id="required" type="number" min="1" max="100000" step="1" required>
+</div>
+</div>
+<div class="field">
+<label for="notes">Additional Information</label>
+<textarea id="notes" rows="3" maxlength="500"></textarea>
+</div>
+<button type="submit">Register Shelter</button>
+<p id="message" role="status"></p>
+</form>
+</section>
+
+<section class="panel">
+<h2>Shelter Records</h2>
+<input class="search" id="search" placeholder="Search by shelter name or location">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Shelter</th><th>Contact</th><th>Phone</th>
+<th>Location</th><th>Required</th><th>Allocated</th>
+<th>Pending</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="shelterTable"></tbody>
+</table>
+</div>
+</section>
+</main>
+
+<script>
+const KEY="blanketrun_shelters";
+const ALLOCATION_KEY="blanketrun_shelter_allocations";
+
+function read(key){
+try{return JSON.parse(localStorage.getItem(key)||"[]")}
+catch{return []}
+}
+
+function save(key,data){
+localStorage.setItem(key,JSON.stringify(data));
+}
+
+function getAllocated(id){
+return read(ALLOCATION_KEY)
+.filter(a=>a.shelterId===id)
+.reduce((sum,a)=>sum+a.quantity,0);
+}
+
+function render(){
+const shelters=read(KEY);
+const totalRequired=shelters.reduce((s,x)=>s+x.required,0);
+const totalAllocated=shelters.reduce((s,x)=>s+getAllocated(x.id),0);
+
+document.getElementById("totalShelters").textContent=shelters.length;
+document.getElementById("totalRequired").textContent=totalRequired;
+document.getElementById("totalAllocated").textContent=totalAllocated;
+document.getElementById("totalPending").textContent=totalRequired-totalAllocated;
+
+const query=document.getElementById("search").value.toLowerCase();
+const table=document.getElementById("shelterTable");
+table.replaceChildren();
+
+const filtered=shelters.filter(s=>
+s.name.toLowerCase().includes(query)||
+s.location.toLowerCase().includes(query)
+);
+
+if(filtered.length===0){
+const row=table.insertRow();
+const cell=row.insertCell();
+cell.colSpan=8;
+cell.textContent="No shelter records found.";
+return;
+}
+
+filtered.forEach(s=>{
+const allocated=getAllocated(s.id);
+const values=[s.name,s.contact,s.phone,s.location,s.required,allocated,Math.max(0,s.required-allocated)];
+
+const row=table.insertRow();
+values.forEach(v=>row.insertCell().textContent=v);
+
+const action=row.insertCell();
+const button=document.createElement("button");
+button.className="delete";
+button.textContent="Delete";
+button.addEventListener("click",()=>deleteShelter(s.id));
+action.appendChild(button);
+});
+}
+
+document.getElementById("shelterForm").addEventListener("submit",e=>{
+e.preventDefault();
+if(!e.target.reportValidity())return;
+
+const shelter={
+id:crypto.randomUUID(),
+name:document.getElementById("name").value.trim(),
+contact:document.getElementById("contact").value.trim(),
+phone:document.getElementById("phone").value.trim(),
+location:document.getElementById("location").value.trim(),
+required:Number(document.getElementById("required").value),
+notes:document.getElementById("notes").value.trim()
+};
+
+if(!Number.isSafeInteger(shelter.required)||shelter.required<1)return;
+
+try{
+const shelters=read(KEY);
+shelters.push(shelter);
+save(KEY,shelters);
+render();
+e.target.reset();
+document.getElementById("message").textContent="Shelter registered successfully!";
+}catch{
+document.getElementById("message").textContent="Could not save shelter.";
+}
+});
+
+function deleteShelter(id){
+const allocated=getAllocated(id);
+if(allocated>0){
+alert("This shelter has allocations. Manage those allocations before deleting.");
+return;
+}
+if(!confirm("Delete this shelter?"))return;
+
+try{
+save(KEY,read(KEY).filter(s=>s.id!==id));
+render();
+}catch{
+alert("Could not delete shelter.");
+}
+}
+
+document.getElementById("search").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
